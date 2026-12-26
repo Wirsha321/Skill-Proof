@@ -1,13 +1,14 @@
+
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
 const router = express.Router();
+
 console.log('AUTH ROUTES LOADED');
 
 // Signup API
 router.post('/signup', async (req, res) => {
-    console.log('SIGNUP ROUTE REGISTERED');
   try {
     const { name, email, password } = req.body;
 
@@ -21,7 +22,7 @@ router.post('/signup', async (req, res) => {
 
     if (existingUser) {
       return res.status(400).json({
-        message: 'Email already registered',
+        message: 'Email already registered'
       });
     }
 
@@ -30,18 +31,63 @@ router.post('/signup', async (req, res) => {
     const newUser = new User({
       name,
       email,
-      password: hashedPassword,
+      password: hashedPassword
     });
 
     await newUser.save();
 
     res.status(201).json({
-      message: 'Account created successfully!',
+      message: 'Account created successfully!'
     });
+
   } catch (error) {
     res.status(500).json({
       message: 'Signup failed',
-      error: error.message,
+      error: error.message
+    });
+  }
+});
+console.log('LOGIN ROUTE REGISTERED');
+// Login API
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: 'Please enter email and password'
+      });
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(400).json({
+        message: 'Invalid email or password'
+      });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        message: 'Invalid email or password'
+      });
+    }
+
+    res.status(200).json({
+      message: 'Login successful!',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+      }
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: 'Login failed',
+      error: error.message
     });
   }
 });
