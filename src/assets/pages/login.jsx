@@ -13,6 +13,42 @@ import {
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setMessage('')
+    setLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setMessage(data.message || 'Login failed')
+        return
+      }
+
+      localStorage.setItem('user', JSON.stringify(data.user)) 
+      window.location.href = '/dashboard'      
+    }
+     catch (error) {
+      setMessage('Backend server se connection nahi ho saka.')
+    } 
+    finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-100 flex items-center justify-center p-6">
@@ -72,7 +108,7 @@ function Login() {
             </p>
           </div>
 
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={handleLogin}>
 
             <div className="mb-5">
               <label className="block text-sm font-semibold mb-2">
@@ -86,6 +122,8 @@ function Login() {
                   type="email"
                   placeholder="you@example.com"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full p-4 outline-none bg-transparent"
                 />
               </div>
@@ -103,6 +141,8 @@ function Login() {
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
                   required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full p-4 outline-none bg-transparent"
                 />
 
@@ -127,12 +167,19 @@ function Login() {
               </a>
             </div>
 
+            {message && (
+              <p className="mb-5 text-center text-sm font-semibold text-violet-700">
+                {message}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-violet-700 hover:bg-violet-800 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
+              disabled={loading}
+              className="w-full bg-violet-700 hover:bg-violet-800 disabled:opacity-60 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
             >
-              Login to Account
-              <ArrowRight size={19} />
+              {loading ? 'Logging in...' : 'Login to Account'}
+              {!loading && <ArrowRight size={19} />}
             </button>
 
           </form>
