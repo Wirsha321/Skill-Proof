@@ -39,31 +39,29 @@ function Login() {
         return
       }
 
-      localStorage.setItem('user', JSON.stringify(data.user)) 
-      window.location.href = '/dashboard'      
-    }
-     catch (error) {
+      localStorage.setItem('user', JSON.stringify(data.user))
+      window.location.href = '/dashboard'
+    } catch (error) {
       setMessage('Backend server se connection nahi ho saka.')
-    } 
-    finally {
+    } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-100 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-slate-100 flex items-center justify-center p-6">
 
-      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-2">
+      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-2 border border-slate-200">
 
         {/* Left Section */}
-        <div className="hidden md:flex flex-col justify-between bg-violet-700 text-white p-12">
+        <div className="hidden md:flex flex-col justify-between bg-[#172554] text-white p-12">
 
           <Link to="/" className="text-3xl font-bold">
-            Skill<span className="text-violet-200">Proof.</span>
+            Skill<span className="text-violet-300">Proof.</span>
           </Link>
 
           <div>
-            <Sparkles size={42} className="mb-6 text-violet-200" />
+            <Sparkles size={42} className="mb-6 text-violet-300" />
 
             <h1 className="text-4xl font-bold leading-tight">
               Your skills.
@@ -73,13 +71,13 @@ function Login() {
               Your proof.
             </h1>
 
-            <p className="mt-6 text-violet-100 leading-relaxed">
+            <p className="mt-6 text-blue-100 leading-relaxed">
               Verify your abilities, discover new opportunities
               and build a professional profile employers can trust.
             </p>
           </div>
 
-          <p className="text-sm text-violet-200">
+          <p className="text-sm text-blue-200">
             Analyze • Verify • Prove
           </p>
         </div>
@@ -88,14 +86,14 @@ function Login() {
         <div className="p-8 sm:p-12">
 
           <div className="flex justify-between items-center mb-10 md:hidden">
-            <Link to="/" className="text-2xl font-bold text-violet-700">
+            <Link to="/" className="text-2xl font-bold text-[#172554]">
               SkillProof.
             </Link>
-            <ShieldCheck className="text-violet-700" size={28} />
+            <ShieldCheck className="text-[#172554]" size={28} />
           </div>
 
           <div className="mb-8">
-            <p className="text-violet-700 font-semibold text-sm">
+            <p className="text-[#172554] font-semibold text-sm">
               WELCOME BACK
             </p>
 
@@ -115,7 +113,7 @@ function Login() {
                 Email Address
               </label>
 
-              <div className="flex items-center border rounded-xl px-4 focus-within:border-violet-600">
+              <div className="flex items-center border border-slate-200 rounded-xl px-4 focus-within:border-[#172554]">
                 <Mail size={19} className="text-slate-400" />
 
                 <input
@@ -134,7 +132,7 @@ function Login() {
                 Password
               </label>
 
-              <div className="flex items-center border rounded-xl px-4 focus-within:border-violet-600">
+              <div className="flex items-center border border-slate-200 rounded-xl px-4 focus-within:border-[#172554]">
                 <Lock size={19} className="text-slate-400" />
 
                 <input
@@ -158,17 +156,17 @@ function Login() {
 
             <div className="flex items-center justify-between text-sm mb-7">
               <label className="flex items-center gap-2 text-slate-600">
-                <input type="checkbox" className="accent-violet-700" />
+                <input type="checkbox" className="accent-[#172554]" />
                 Remember me
               </label>
 
-              <a href="#" className="text-violet-700 font-semibold">
+              <a href="#" className="text-[#172554] font-semibold">
                 Forgot password?
               </a>
             </div>
 
             {message && (
-              <p className="mb-5 text-center text-sm font-semibold text-violet-700">
+              <p className="mb-5 text-center text-sm font-semibold text-[#172554]">
                 {message}
               </p>
             )}
@@ -176,7 +174,7 @@ function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-violet-700 hover:bg-violet-800 disabled:opacity-60 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
+              className="w-full bg-[#172554] hover:bg-[#1E3A8A] disabled:opacity-60 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
             >
               {loading ? 'Logging in...' : 'Login to Account'}
               {!loading && <ArrowRight size={19} />}
@@ -186,7 +184,7 @@ function Login() {
 
           <p className="text-center text-slate-500 mt-8 text-sm">
             Don't have an account?{' '}
-            <Link to="/signup" className="text-violet-700 font-bold">
+            <Link to="/signup" className="text-[#172554] font-bold">
               Create Account
             </Link>
           </p>
