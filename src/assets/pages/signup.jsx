@@ -14,6 +14,46 @@ import {
 
 function Signup() {
   const [showPassword, setShowPassword] = useState(false)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSignup = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+    setLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Signup failed. Please try again.')
+      }
+
+      setSuccess(
+        data.message || 'Account created successfully! You can now login.'
+      )
+      setName('')
+      setEmail('')
+      setPassword('')
+    } catch (err) {
+      setError(err.message || 'Unable to connect to the server.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-slate-100 flex items-center justify-center p-6">
@@ -64,7 +104,7 @@ function Signup() {
             </p>
           </div>
 
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={handleSignup}>
             <div className="mb-4">
               <label className="block text-sm font-semibold mb-2">
                 Full Name
@@ -74,6 +114,8 @@ function Signup() {
                 <input
                   type="text"
                   placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   required
                   className="w-full p-4 outline-none bg-transparent"
                 />
@@ -89,6 +131,8 @@ function Signup() {
                 <input
                   type="email"
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="w-full p-4 outline-none bg-transparent"
                 />
@@ -104,6 +148,8 @@ function Signup() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Create a password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   minLength={8}
                   required
                   className="w-full p-4 outline-none bg-transparent"
@@ -130,12 +176,25 @@ function Signup() {
               I agree to the Terms of Service and Privacy Policy.
             </label>
 
+            {error && (
+              <p className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">
+                {error}
+              </p>
+            )}
+
+            {success && (
+              <p className="bg-green-50 text-green-700 text-sm p-3 rounded-lg mb-4">
+                {success}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-[#172554] hover:bg-[#1E3A8A] text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
+              disabled={loading}
+              className="w-full bg-[#172554] hover:bg-[#1E3A8A] disabled:opacity-60 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition"
             >
-              Create Account
-              <ArrowRight size={19} />
+              {loading ? 'Creating Account...' : 'Create Account'}
+              {!loading && <ArrowRight size={19} />}
             </button>
           </form>
 
