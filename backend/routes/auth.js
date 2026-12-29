@@ -4,7 +4,16 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
 const router = express.Router();
+// Generate unique public profile slug
+const createProfileSlug = (name) => {
+  const cleanName = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
+  return `${cleanName}-${Date.now().toString(36)}`;
+};
 console.log('AUTH ROUTES LOADED');
 
 // Signup API
@@ -29,10 +38,12 @@ router.post('/signup', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
-      name,
-      email,
-      password: hashedPassword
-    });
+  name,
+  email,
+  password: hashedPassword,
+  profileSlug: createProfileSlug(name),
+  isPublic: true
+});
 
     await newUser.save();
 
@@ -74,14 +85,20 @@ router.post('/login', async (req, res) => {
         message: 'Invalid email or password'
       });
     }
+    if (!user.profileSlug) {
+      user.profileSlug = createProfileSlug(user.name);
+       user.isPublic = true;
+       await user.save();
+     }
 
     res.status(200).json({
       message: 'Login successful!',
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email
-      }
+     user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+     profileSlug: user.profileSlug
+}
     });
 
   } catch (error) {

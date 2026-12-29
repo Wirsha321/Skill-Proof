@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
+const profileRoutes = require('./routes/profile');
 
 const app = express();
 
@@ -13,6 +14,8 @@ app.use(express.json());
 
 // Signup and Login Routes
 app.use('/api/auth', authRoutes);
+// Public Profile Routes
+app.use('/api/profile', profileRoutes);
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)

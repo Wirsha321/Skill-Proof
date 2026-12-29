@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
@@ -16,6 +17,39 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-});
+
+  // Public Profile Information
+  role: {
+    type: String,
+    default: 'Computer Science Student',
+  },
+
+  skills: {
+    type: [String],
+    default: [],
+  },
+
+  verifiedBadges: {
+    type: [String],
+    default: [],
+  },
+
+  achievements: {
+    type: [String],
+    default: [],
+  },
+
+  isPublic: {
+    type: Boolean,
+    default: true,
+  },
+
+  profileSlug: {
+    type: String,
+    unique: true,
+    sparse: true,
+  },
+
+}, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
