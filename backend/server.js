@@ -9,31 +9,32 @@ const profileRoutes = require('./routes/profile');
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Signup and Login Routes
+// API Routes
 app.use('/api/auth', authRoutes);
-// Public Profile Routes
 app.use('/api/profile', profileRoutes);
 
-// MongoDB Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('MongoDB Connected Successfully!');
-  })
-  .catch((error) => {
-    console.error('MongoDB Connection Error:', error.message);
-  });
-
-// Test route
+// Home route
 app.get('/', (req, res) => {
   res.send('Skill Proof Backend is Running!');
 });
 
-// Server start
+// Server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Skill Proof server running on port ${PORT}`);
 });
+
+// MongoDB Connection
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('MongoDB Connected Successfully!');
+  })
+  .catch((error) => {
+    console.log('MongoDB Connection Error:', error.message);
+  });

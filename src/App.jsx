@@ -135,7 +135,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/resume-analysis" element={<ResumeAnalysis />} />
         <Route path="/skill-verification" element={<SkillVerification />} />
-        <Route path="/profile" element={<PublicProfile />} />
+        <Route path="/profile/:slug" element={<PublicProfile />} />
         <Route path="/roadmap" element={<LearningRoadmap />} />
       </Routes>
     </BrowserRouter>

@@ -39,9 +39,18 @@ function Login() {
         return
       }
 
+      if (!data.token) {
+        setMessage('Login token was not received. Please try again.')
+        return
+      }
+
+      // Save user information and JWT token
       localStorage.setItem('user', JSON.stringify(data.user))
+      localStorage.setItem('token', data.token)
+
       window.location.href = '/dashboard'
     } catch (error) {
+      console.error('Login error:', error)
       setMessage('Backend server se connection nahi ho saka.')
     } finally {
       setLoading(false)

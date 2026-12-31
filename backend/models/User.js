@@ -39,6 +39,34 @@ const userSchema = new mongoose.Schema({
     default: [],
   },
 
+  // Resume Analysis Information
+  resumeAnalysis: {
+    targetRole: {
+      type: String,
+      default: '',
+    },
+    matchScore: {
+      type: Number,
+      default: 0,
+    },
+    matchedSkills: {
+      type: [String],
+      default: [],
+    },
+    missingSkills: {
+      type: [String],
+      default: [],
+    },
+    totalSkills: {
+      type: Number,
+      default: 0,
+    },
+    analyzedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+
   isPublic: {
     type: Boolean,
     default: true,

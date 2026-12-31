@@ -85,11 +85,13 @@ function ResumeAnalysis() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const [saveMessage, setSaveMessage] = useState('')
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0]
 
     setError('')
+    setSaveMessage('')
     setResult(null)
 
     if (!selectedFile) return
@@ -118,7 +120,11 @@ function ResumeAnalysis() {
 
     let extractedText = ''
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
       const page = await pdf.getPage(pageNumber)
       const textContent = await page.getTextContent()
 
@@ -140,6 +146,7 @@ function ResumeAnalysis() {
 
     setLoading(true)
     setError('')
+    setSaveMessage('')
     setResult(null)
 
     try {
@@ -168,15 +175,61 @@ function ResumeAnalysis() {
         totalSkills: requiredSkills.length,
       }
 
+      // Save analysis locally for Learning Roadmap
       setResult(analysisData)
 
       localStorage.setItem(
         'skillProofAnalysis',
         JSON.stringify(analysisData)
       )
+
+      // Get JWT token
+      const token = localStorage.getItem('token')
+
+      if (!token) {
+        setSaveMessage(
+          'Analysis completed locally. Please login again to save it to your account.'
+        )
+        return
+      }
+
+      // Save analysis to MongoDB
+      const response = await fetch(
+        'http://localhost:5000/api/profile/analysis',
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            targetRole: role,
+            matchScore: score,
+            matchedSkills,
+            missingSkills,
+            totalSkills: requiredSkills.length,
+          }),
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Could not save analysis.'
+        )
+      }
+
+      setSaveMessage(
+        'Analysis successfully saved to your account!'
+      )
     } catch (err) {
       console.error('Resume analysis error:', err)
-      setError('Unable to read this PDF. Please try another PDF file.')
+
+      setSaveMessage(
+        'Analysis is available locally, but could not be saved to MongoDB. ' +
+        err.message
+      )
     } finally {
       setLoading(false)
     }
@@ -186,6 +239,7 @@ function ResumeAnalysis() {
     setFile(null)
     setResult(null)
     setError('')
+    setSaveMessage('')
     localStorage.removeItem('skillProofAnalysis')
   }
 
@@ -308,6 +362,7 @@ function ResumeAnalysis() {
               onChange={(e) => {
                 setRole(e.target.value)
                 setResult(null)
+                setSaveMessage('')
               }}
               className="w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             >
@@ -357,6 +412,13 @@ function ResumeAnalysis() {
             </>
           )}
         </button>
+
+        {/* Save Status */}
+        {saveMessage && (
+          <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+            {saveMessage}
+          </div>
+        )}
 
         {/* Analysis Results */}
         {result && (
@@ -460,8 +522,8 @@ function ResumeAnalysis() {
 
                   <p className="mt-1 text-sm text-blue-800">
                     Focus on learning your missing skills. Your analysis
-                    has been saved and can be used to create your
-                    personalized learning roadmap.
+                    has been saved locally and, when authenticated,
+                    to your account for your personalized learning roadmap.
                   </p>
                 </div>
               </div>
