@@ -6,7 +6,7 @@ import Signup from './assets/pages/signup'
 import Dashboard from './assets/pages/dashboard'
 import ResumeAnalysis from './assets/pages/ResumeAnalysis'
 import SkillVerification from './assets/pages/SkillVerification'
-import PublicProfile from './assets/pages/Public profile'
+import PublicProfile from './assets/pages/PublicProfile'
 import LearningRoadmap from './assets/pages/LearningRoadmap'
 
 function Home() {
